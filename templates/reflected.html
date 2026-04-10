@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-3xl font-extrabold text-gray-900">Reflected XSS Demonstration</h2>
+        <p class="mt-2 text-gray-600">Simulates a non-persistent vulnerability where the payload is echoed immediately back to the user through server-side processing of HTTP requests (like a search query).</p>
+    </div>
+
+    <div class="bg-white shadow rounded-lg mb-8 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 bg-gray-50">
+            <h3 class="text-lg font-bold text-gray-800">Search the Site</h3>
+            <p class="text-sm text-gray-500 mb-4">Try injecting a payload: <code class="bg-gray-200 px-1 py-0.5 rounded text-red-600">&lt;script&gt;alert('Reflected XSS Executed!')&lt;/script&gt;</code></p>
+            
+            <form method="GET" action="{{ url_for('reflected') }}" class="flex gap-4">
+                <input type="text" name="q" class="flex-grow border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-3 border" placeholder="Search...">
+                <button type="submit" class="bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition-colors">Search</button>
+            </form>
+        </div>
+    </div>
+
+    {% if request.args.get('q') %}
+    <div class="bg-white shadow rounded-lg overflow-hidden border-t-4 {% if secure_mode %}border-green-500{% else %}border-red-500{% endif %}">
+        <div class="p-8 text-center">
+            <div class="text-gray-500 mb-2">Search Results for:</div>
+            
+            <!-- This is the vulnerable/secure execution point -->
+            <div class="text-2xl font-bold bg-gray-100 py-4 px-6 rounded-lg inline-block text-gray-900 break-all max-w-full">
+                {% if secure_mode %}
+                    <!-- In secure mode, it is HTML encoded explicitly in the backend, AND jinja autoescapes just in case -->
+                    {{ query }}
+                {% else %}
+                    <!-- In vulnerable mode, it's inserted directly without encoding -->
+                    {{ query | safe }}
+                {% endif %}
+            </div>
+            
+            <p class="mt-6 text-sm text-gray-500">No results found for your query. Try searching for something else.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XSS Demonstration Project</title>
+    <!-- Tailwind CSS for sleek modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen">
+
+    <nav class="bg-white shadow border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-6">
+                    <a href="{{ url_for('index') }}" class="flex-shrink-0 flex items-center font-black text-xl text-indigo-600">
+                        🛡️ XSS Demo
+                    </a>
+                    <a href="{{ url_for('stored') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Stored XSS</a>
+                    <a href="{{ url_for('reflected') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Reflected XSS</a>
+                    <a href="{{ url_for('dom_xss') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">DOM XSS</a>
+                    <a href="{{ url_for('logs') }}" class="text-gray-600 hover:text-indigo-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Attack Logs</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <form action="{{ url_for('toggle_mode') }}" method="POST" class="flex items-center cursor-pointer">
+                        <span class="mr-3 text-sm font-medium {% if secure_mode %}text-gray-400{% else %}text-red-600 font-bold{% endif %}">Vulnerable</span>
+                        <button type="submit" class="relative inline-flex items-center h-7 rounded-full w-14 transition-colors focus:outline-none shadow-inner border border-gray-300 {% if secure_mode %}bg-green-500 border-green-600{% else %}bg-gray-200{% endif %}">
+                            <span class="inline-block w-5 h-5 transform bg-white shadow rounded-full transition-transform {% if secure_mode %}translate-x-8{% else %}translate-x-1{% endif %}"></span>
+                        </button>
+                        <span class="ml-3 text-sm font-medium {% if secure_mode %}text-green-600 font-bold{% else %}text-gray-400{% endif %}">Secure</span>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mode Banner -->
+        {% if secure_mode %}
+        <div class="bg-gradient-to-r from-green-500 to-green-600 text-white text-center text-sm py-1.5 font-bold uppercase tracking-wider shadow">
+            Defenses are currently ACTIVE
+        </div>
+        {% else %}
+        <div class="bg-gradient-to-r from-red-500 to-red-600 text-white text-center text-sm py-1.5 font-bold uppercase tracking-wider shadow animate-pulse">
+            Defenses are DISABLED - Application is vulnerable
+        </div>
+        {% endif %}
+    </nav>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-6 mt-auto shadow-inner">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-500 text-sm font-medium">
+            Cyber Security Project | Ayesha Javaid (BITF22M523) | Instructor: Sir Huzaifa
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row transform transition-all hover:shadow-2xl">
+    <div class="p-8 md:w-2/3">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Cross-Site Scripting (XSS)</h1>
+        <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+            This dashboard serves as the control center for demonstrating the severe impact of XSS vulnerabilities and showcasing how robust server-side defenses can completely eliminate the threat.
+        </p>
+        
+        <div class="space-y-5 mb-8">
+            <div class="group bg-gray-50 hover:bg-indigo-50 p-5 border border-gray-200 hover:border-indigo-300 rounded-xl transition duration-300">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 text-3xl mr-4">🗄️</div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg group-hover:text-indigo-900">Stored XSS</h3>
+                        <p class="text-gray-600 mt-1 text-sm leading-snug">Malicious scripts are injected into the database and permanently stored. When victims view the infected page, the script executes. Extremely dangerous for forums, comments sections, and profiles.</p>
+                        <a href="{{ url_for('stored') }}" class="text-indigo-600 hover:underline text-sm font-bold mt-3 inline-block">Execute Attack →</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="group bg-gray-50 hover:bg-indigo-50 p-5 border border-gray-200 hover:border-indigo-300 rounded-xl transition duration-300">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 text-3xl mr-4">🪞</div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg group-hover:text-indigo-900">Reflected XSS</h3>
+                        <p class="text-gray-600 mt-1 text-sm leading-snug">Malicious payload is part of the HTTP request (e.g., URL parameters), which the server processes and incorrectly includes in the immediate HTTP response without proper encoding.</p>
+                        <a href="{{ url_for('reflected') }}" class="text-indigo-600 hover:underline text-sm font-bold mt-3 inline-block">Execute Attack →</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="group bg-gray-50 hover:bg-indigo-50 p-5 border border-gray-200 hover:border-indigo-300 rounded-xl transition duration-300">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 text-3xl mr-4">💻</div>
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-lg group-hover:text-indigo-900">DOM-based XSS</h3>
+                        <p class="text-gray-600 mt-1 text-sm leading-snug">The vulnerability exists purely in the client-side code. The browser executes an attacker's crafted payload reading from a source like `location.hash` and writing it to a sink like `innerHTML`.</p>
+                        <a href="{{ url_for('dom_xss') }}" class="text-indigo-600 hover:underline text-sm font-bold mt-3 inline-block">Execute Attack →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <div class="bg-gradient-to-br from-indigo-50 to-blue-100 p-8 md:w-1/3 flex flex-col items-center justify-center text-center">
+        <div class="h-24 w-24 bg-white rounded-full shadow-md flex items-center justify-center mb-6 text-4xl border-4 border-indigo-200">
+            🎓
+        </div>
+        <h3 class="text-2xl font-black text-indigo-900 mb-2">Project Details</h3>
+        <ul class="text-sm space-y-3 text-indigo-800 font-semibold mb-8 w-full max-w-xs text-left mx-auto">
+            <li class="flex justify-between border-b border-indigo-200 pb-1"><span>Student:</span> <span class="text-indigo-900">Ayesha Javaid</span></li>
+            <li class="flex justify-between border-b border-indigo-200 pb-1"><span>Roll No:</span> <span class="text-indigo-900">BITF22M523</span></li>
+            <li class="flex justify-between border-b border-indigo-200 pb-1"><span>Instructor:</span> <span class="text-indigo-900">Sir Huzaifa</span></li>
+            <li class="flex justify-between border-b border-indigo-200 pb-1"><span>Course:</span> <span class="text-indigo-900">Cyber Security</span></li>
+        </ul>
+        
+        <div class="mt-4 p-5 rounded-xl text-center w-full shadow-inner {% if secure_mode %}bg-green-100 text-green-800 border-2 border-green-300{% else %}bg-red-100 text-red-800 border-2 border-red-300{% endif %}">
+            <span class="block text-xs mb-1 uppercase tracking-wider font-extrabold text-opacity-80">System Status</span>
+            <span class="text-3xl font-black tracking-tight">
+                {% if secure_mode %}PROTECTED{% else %}VULNERABLE{% endif %}
+            </span>
+        </div>
+        
+        <a href="{{ url_for('reset_db') }}" class="mt-8 w-full text-center block py-3 px-4 border-2 border-indigo-600 rounded-xl shadow font-bold text-indigo-600 bg-white hover:bg-indigo-600 hover:text-white transition-all transform hover:-translate-y-1">
+            ↺ Reset Database
+        </a>
+    </div>
+</div>
+{% endblock %}
