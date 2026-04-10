@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import secrets
 from datetime import datetime
 import html
 from flask import Flask, request, render_template, redirect, url_for, g
@@ -70,10 +71,13 @@ def sanitize_input(input_str):
 @app.after_request
 def apply_csp(response):
     if app.config['SECURE_MODE']:
-        # Strict CSP for secure mode
-        # We allow tailwind CDN and inline styles for the demo design, but block inline scripts.
-        # We assign a nonce to our legitimate script.
-        response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' 'nonce-random123'; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data: http://www.w3.org;"
+        nonce = getattr(g, 'csp_nonce', '')
+        response.headers['Content-Security-Policy'] = (
+            "default-src 'self'; "
+            f"script-src 'self' 'nonce-{nonce}'; "
+            "style-src 'self'; "
+            "img-src 'self' data:;"
+        )
     
     # We turn off browser's built in XSS auditor for complete demonstration purposes.
     response.headers['X-XSS-Protection'] = '0'
@@ -81,7 +85,9 @@ def apply_csp(response):
 
 @app.context_processor
 def inject_now():
-    return {'now': datetime.utcnow()}
+    if not hasattr(g, 'csp_nonce'):
+        g.csp_nonce = secrets.token_urlsafe(16)
+    return {'now': datetime.utcnow(), 'csp_nonce': g.csp_nonce}
 
 @app.route('/')
 def index():

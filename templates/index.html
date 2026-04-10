@@ -1,40 +1,36 @@
 {% extends 'layout.html' %}
 
 {% block content %}
-<h1 class="text-3xl font-bold mb-4">Cross-Site Scripting (XSS) Dashboard</h1>
-<p class="mb-5">This dashboard demonstrates the impact of XSS vulnerabilities and how to fix them.</p>
+<section class="hero">
+    <h1>Cross-Site Scripting Dashboard</h1>
+    <p>This lab demonstrates stored, reflected, and DOM-based XSS in vulnerable and defended modes.</p>
+</section>
 
-<div class="flex flex-col md:flex-row gap-5 mb-8">
-    <div class="flex-1 border p-5 bg-gray-50 rounded">
-        <h2 class="text-xl font-bold mb-2">Stored XSS</h2>
-        <p class="text-sm mb-4">Malicious payloads are saved into the database and served to users.</p>
-        <a href="{{ url_for('stored') }}" class="text-blue-600 font-bold hover:underline">Go to Stored XSS</a>
+<section class="grid">
+    <div class="card">
+        <h3>Stored XSS</h3>
+        <p class="muted">Payloads are saved to the database and shown again later.</p>
+        <a href="{{ url_for('stored') }}">Open Stored XSS page</a>
     </div>
 
-    <div class="flex-1 border p-5 bg-gray-50 rounded">
-        <h2 class="text-xl font-bold mb-2">Reflected XSS</h2>
-        <p class="text-sm mb-4">Payloads are reflected back to the user via URL parameters without encoding.</p>
-        <a href="{{ url_for('reflected') }}" class="text-blue-600 font-bold hover:underline">Go to Reflected XSS</a>
+    <div class="card">
+        <h3>Reflected XSS</h3>
+        <p class="muted">Payloads come from request input and are echoed back in the response.</p>
+        <a href="{{ url_for('reflected') }}">Open Reflected XSS page</a>
     </div>
 
-    <div class="flex-1 border p-5 bg-gray-50 rounded">
-        <h2 class="text-xl font-bold mb-2">DOM-based XSS</h2>
-        <p class="text-sm mb-4">The vulnerability is executed directly on the client side via JS.</p>
-        <a href="{{ url_for('dom_xss') }}" class="text-blue-600 font-bold hover:underline">Go to DOM XSS</a>
+    <div class="card">
+        <h3>DOM-based XSS</h3>
+        <p class="muted">Client-side JavaScript updates the page using either a safe or unsafe sink.</p>
+        <a href="{{ url_for('dom_xss') }}">Open DOM XSS page</a>
     </div>
-</div>
+</section>
 
-<div class="border p-5 rounded bg-blue-50">
-    <!-- <h3 class="text-lg font-bold mb-3">Project Information</h3>
-    <p><strong>Student:</strong> Ayesha Javaid (BITF22M523)</p>
-    <p><strong>Course:</strong> Cyber Security</p>
-    <p><strong>Instructor:</strong> Sir Huzaifa</p> -->
-
-    <div class="mt-2 mb-2">
-        <a href="{{ url_for('reset_db') }}"
-            class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 inline-block">
-            Reset Database & Logs
-        </a>
+<section class="section">
+    <h3>Quick Actions</h3>
+    <p class="muted">Use the toggle in the header to switch between vulnerable mode and defense mode.</p>
+    <div class="actions">
+        <a href="{{ url_for('reset_db') }}" class="button secondary">Reset Database and Logs</a>
     </div>
-</div>
+</section>
 {% endblock %}

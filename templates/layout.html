@@ -4,54 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XSS Demonstration Project</title>
-    <!-- Tailwind CSS included -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body class="bg-gray-100 text-gray-800">
-
-    <!-- Simple Navigation Bar -->
-    <div class="bg-blue-600 text-white p-4">
-        <div class="container mx-auto flex justify-between items-center">
-            <span class="text-xl font-bold">XSS Demo</span>
-            <div class="space-x-4">
-                <a href="{{ url_for('index') }}" class="hover:underline">Home</a>
-                <a href="{{ url_for('stored') }}" class="hover:underline">Stored XSS</a>
-                <a href="{{ url_for('reflected') }}" class="hover:underline">Reflected XSS</a>
-                <a href="{{ url_for('dom_xss') }}" class="hover:underline">DOM XSS</a>
-                <a href="{{ url_for('logs') }}" class="hover:underline">Attack Logs</a>
-            </div>
-            <div>
-                <!-- Toggled Button Form -->
-                <form action="{{ url_for('toggle_mode') }}" method="POST" class="inline-block">
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">XSS Demo Lab</div>
+                <nav class="nav">
+                    <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+                    <a href="{{ url_for('stored') }}" class="{% if request.endpoint == 'stored' %}active{% endif %}">Stored XSS</a>
+                    <a href="{{ url_for('reflected') }}" class="{% if request.endpoint == 'reflected' %}active{% endif %}">Reflected XSS</a>
+                    <a href="{{ url_for('dom_xss') }}" class="{% if request.endpoint == 'dom_xss' %}active{% endif %}">DOM XSS</a>
+                    <a href="{{ url_for('logs') }}" class="{% if request.endpoint == 'logs' %}active{% endif %}">Attack Logs</a>
+                </nav>
+                <form action="{{ url_for('toggle_mode') }}" method="POST">
                     {% if secure_mode %}
-                        <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-bold border-2 border-green-700">
-                            Defense Mode: ON
-                        </button>
+                        <button type="submit" class="button success">Defense Mode: ON</button>
                     {% else %}
-                        <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded font-bold border-2 border-red-700">
-                            Defense Mode: OFF
-                        </button>
+                        <button type="submit" class="button danger">Defense Mode: OFF</button>
                     {% endif %}
                 </form>
             </div>
+        </header>
+
+        {% if secure_mode %}
+        <div class="status-strip on">
+            <div class="status-banner">Secure mode is active. Attacks will be blocked or sanitized.</div>
         </div>
-    </div>
+        {% else %}
+        <div class="status-strip off">
+            <div class="status-banner">Vulnerable mode is active. Payloads may execute successfully.</div>
+        </div>
+        {% endif %}
 
-    <!-- Status banner -->
-    {% if secure_mode %}
-    <div class="bg-green-200 text-green-800 text-center p-2 font-bold">
-        Secure Mode is Active. Attacks will be blocked or sanitized.
+        <main class="content">
+            <div class="panel">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
     </div>
-    {% else %}
-    <div class="bg-red-200 text-red-800 text-center p-2 font-bold">
-        Vulnerable Mode is Active. Application is susceptible to XSS.
-    </div>
-    {% endif %}
-
-    <!-- Main Content -->
-    <div class="container mx-auto mt-5 p-5 bg-white border rounded shadow">
-        {% block content %}{% endblock %}
-    </div>
-
 </body>
 </html>

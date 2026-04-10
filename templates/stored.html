@@ -1,24 +1,28 @@
 {% extends 'layout.html' %}
 
 {% block content %}
-<h2 class="text-2xl font-bold mb-3">Stored XSS Demonstration</h2>
-<p class="mb-5">Test payload: <code
-        class="bg-gray-200 px-1 text-red-600">&lt;script&gt;alert('Stored XSS')&lt;/script&gt;</code></p>
+<section class="hero">
+    <h2>Stored XSS Demonstration</h2>
+    <p>Test payload: <code>&lt;script&gt;alert('Stored XSS')&lt;/script&gt;</code></p>
+</section>
 
-<div class="border p-4 bg-gray-50 mb-6">
-    <h3 class="text-lg font-bold mb-2">Leave a Message</h3>
-    <form method="POST" action="{{ url_for('stored') }}">
-        <textarea name="content" rows="4" class="w-full border p-2 mb-3" placeholder="Enter message here..."></textarea>
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Submit</button>
+<section class="section">
+    <h3>Leave a Message</h3>
+    <form method="POST" action="{{ url_for('stored') }}" class="form-stack">
+        <textarea name="content" rows="4" placeholder="Enter message here..."></textarea>
+        <div class="actions">
+            <button type="submit">Submit</button>
+        </div>
     </form>
-</div>
+</section>
 
-<div>
-    <h3 class="text-xl font-bold mb-3">Messages Timeline</h3>
+<section class="section">
+    <h3>Messages Timeline</h3>
+    <div class="message-list">
     {% for post in posts %}
-    <div class="border-b py-4">
-        <div class="font-bold text-gray-700">Post #{{ post.id }}</div>
-        <div class="mt-2 bg-gray-100 p-3 break-words">
+    <div class="message-item">
+        <div class="message-item-header">Post #{{ post.id }}</div>
+        <div class="message-item-body">
             {% if secure_mode %}
             {{ post.content }}
             {% else %}
@@ -27,7 +31,8 @@
         </div>
     </div>
     {% else %}
-    <p class="text-gray-500">No messages yet.</p>
+    <p class="muted">No messages yet.</p>
     {% endfor %}
-</div>
+    </div>
+</section>
 {% endblock %}
