@@ -1,0 +1,49 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h2 class="text-2xl font-bold mb-3">Attack Logs</h2>
+<p class="mb-5">Here you can see the history of XSS attacks attempted on the system.</p>
+
+<div class="overflow-x-auto">
+    <table class="w-full border text-left">
+        <thead class="bg-gray-200">
+            <tr>
+                <th class="p-2 border">ID</th>
+                <th class="p-2 border">Timestamp</th>
+                <th class="p-2 border">Attack Type</th>
+                <th class="p-2 border">Payload</th>
+                <th class="p-2 border">Defense Mode</th>
+                <th class="p-2 border">Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr class="border-t">
+                <td class="p-2 border">{{ log.id }}</td>
+                <td class="p-2 border">{{ log.timestamp }}</td>
+                <td class="p-2 border font-bold">{{ log.attack_type }}</td>
+                <td class="p-2 border font-mono text-xs max-w-xs break-words">{{ log.payload }}</td>
+                <td class="p-2 border text-center">
+                    {% if log.defense_state == 'ON' %}
+                        <span class="text-green-600 font-bold">ON</span>
+                    {% else %}
+                        <span class="text-red-600 font-bold">OFF</span>
+                    {% endif %}
+                </td>
+                <td class="p-2 border">
+                    {% if 'BLOCKED' in log.result %}
+                        <span class="text-green-600 font-bold">{{ log.result }}</span>
+                    {% else %}
+                        <span class="text-red-600 font-bold">{{ log.result }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="p-4 text-center text-gray-500">No attacks recorded yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

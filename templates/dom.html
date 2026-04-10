@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h2 class="text-2xl font-bold mb-3">DOM-based XSS Demonstration</h2>
+<p class="mb-5">Test payload: <code class="bg-gray-200 px-1 text-red-600">&lt;img src=x onerror=alert('DOM_XSS')&gt;</code></p>
+
+<div class="border p-4 bg-gray-50 mb-6">
+    <h3 class="text-lg font-bold mb-2">Update Welcome Message</h3>
+    <input type="text" id="domInput" class="w-full border p-2 mb-3" placeholder="Enter your name...">
+    <button onclick="updateDOM()" class="bg-blue-600 text-white px-4 py-2 rounded">Update</button>
+</div>
+
+<div class="border p-4">
+    <div id="outputArea" class="text-xl">
+        Please enter your name above.
+    </div>
+</div>
+
+<script>
+    function logAttack(payload) {
+        fetch('/api/log_dom_attack', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                payload: payload,
+                result: '{{ "BLOCKED (Sanitized JS)" if secure_mode else "SUCCEEDED" }}'
+            })
+        });
+    }
+
+    function updateDOM() {
+        let input = document.getElementById('domInput').value;
+        let isAttack = input.includes('<img') || input.includes('<script');
+        
+        let outputArea = document.getElementById('outputArea');
+        let isSecure = {{ 'true' if secure_mode else 'false' }};
+        
+        if (isAttack) {
+            logAttack(input);
+        }
+
+        if (isSecure) {
+            // Secure sink using textContent
+            outputArea.textContent = "Welcome, " + input;
+        } else {
+            // Vulnerable sink using innerHTML
+            outputArea.innerHTML = "Welcome, " + input;
+        }
+    }
+</script>
+{% endblock %}
