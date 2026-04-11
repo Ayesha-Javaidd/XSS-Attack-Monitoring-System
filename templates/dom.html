@@ -4,6 +4,7 @@
 <section class="hero">
     <h2>DOM-based XSS Demonstration</h2>
     <p>Test payload: <code>&lt;img src=x onerror=alert('DOM_XSS')&gt;</code></p>
+
 </section>
 
 <section class="section stack">
@@ -24,7 +25,7 @@
     function logAttack(payload) {
         fetch('/api/log_dom_attack', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 payload: payload,
                 result: '{{ "BLOCKED (Sanitized JS)" if secure_mode else "SUCCEEDED" }}'
@@ -35,10 +36,11 @@
     function updateDOM() {
         let input = document.getElementById('domInput').value;
         let isAttack = input.includes('<img') || input.includes('<script');
-        
+
         let outputArea = document.getElementById('outputArea');
-        let isSecure = {{ 'true' if secure_mode else 'false' }};
-        
+
+        let isSecure = '{{ "true" if secure_mode else "false" }}' === 'true';
+
         if (isAttack) {
             logAttack(input);
         }
@@ -51,6 +53,7 @@
             outputArea.innerHTML = "Welcome, " + input;
         }
     }
+
 
     document.getElementById('domUpdateButton').addEventListener('click', updateDOM);
 </script>
